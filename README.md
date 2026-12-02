@@ -29,4 +29,4 @@ The first account is created through the backend's one-time registration flow. S
 
 The production build is configured to use `https://bulls-backend-af0m.onrender.com` for the API and `https://bulls-empire.pxxl.click` for the storefront. Vite reads these from `.env.production` at build time. If either deployment URL changes, update that file or set `VITE_API_BASE_URL` and `VITE_STOREFRONT_URL` in the admin host's build environment, then rebuild and redeploy.
 
-The backend must allow the exact admin origin (`https://bulls-admin.pxxl.click`) in `FRONTEND_ORIGINS`. The backend's built-in default includes it; if the backend deployment sets `FRONTEND_ORIGINS` explicitly, add the admin origin to that comma-separated value and redeploy the backend.
+The backend always allows the hosted admin origin (`https://bulls-admin.pxxl.click`), including when `FRONTEND_ORIGINS` is overridden. Redeploy the backend after updating its CORS configuration.
