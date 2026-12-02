@@ -405,6 +405,7 @@ export function BrandingPage({
           ...storefront.siteContent,
           images: {
             ...storefront.siteContent.images,
+            shopHero: storefront.siteContent.images.shopHero ?? "",
             heroImages: storefront.siteContent.images.heroImages?.length
               ? storefront.siteContent.images.heroImages
               : storefront.siteContent.images.hero
@@ -585,6 +586,7 @@ export function BrandingPage({
                 token={token}
                 onChange={updateHeroImages}
               />
+              <ImageEditor label="Shop page hero image" value={content.images.shopHero ?? ""} token={token} onChange={(value) => updateImages("shopHero", value)} />
               <ImageEditor label="Homepage story banner image" value={content.images.story} token={token} onChange={(value) => updateImages("story", value)} />
               <ImageGalleryEditor
                 label="Footer background"

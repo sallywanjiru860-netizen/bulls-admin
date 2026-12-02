@@ -17,7 +17,7 @@ The admin includes sales trends and best sellers, searchable customer/order hist
 
 The sidebar groups work areas, can collapse to an icon rail on desktop (with the preference remembered), and opens as a keyboard-dismissable navigation drawer on mobile.
 
-The **Brand & content** section manages the boutique name, logo, brand colors, tagline, homepage and footer copy, and content/images for the informational pages. It also links to the live storefront for preview. Images can be pasted as HTTPS URLs or uploaded as PNG, JPEG, or WebP files up to 5 MB. Uploads are stored in MongoDB GridFS by the backend.
+The **Brand & content** section manages the boutique name, logo, brand colors, tagline, homepage and footer copy, the shop page hero background, and content/images for the informational pages. It also links to the live storefront for preview. Images can be pasted as HTTPS URLs or uploaded as PNG, JPEG, or WebP files up to 5 MB. Uploads are stored in MongoDB GridFS by the backend.
 
 The generic catalog importer supports CSV and JSON files exported from a catalog provider. It does not scrape social sites or fetch arbitrary URLs. A direct Meta, Instagram Shop, TikTok Shop, or supplier API integration should be added as a provider-specific adapter once the owner identifies the source.
 
