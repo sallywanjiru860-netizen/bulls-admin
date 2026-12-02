@@ -1,0 +1,49 @@
+@config "../tailwind.config.js";
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #211e1a;
+  --color-muted: #77716a;
+  --color-soft: #9a9289;
+  --color-gold: #d49a3b;
+  --color-gold-bright: #f0b64d;
+  --color-gold-pale: #f8ebd3;
+  --color-cream: #fffdfa;
+  --color-paper: #f8f5f0;
+  --color-line: #e9e3dc;
+  --color-green: #34664f;
+  --color-danger: #b94a3f;
+  --font-sans: "DM Sans", "Segoe UI", sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+:root {
+  color: var(--color-ink);
+  background: var(--color-cream);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-cream);
+}
+
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.58; }
+
+:focus-visible {
+  outline: 3px solid #bd842f;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .admin-input {
+    @apply mt-2 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none transition focus:border-green focus:ring-4 focus:ring-green/10;
+  }
+}

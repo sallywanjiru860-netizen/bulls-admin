@@ -1,0 +1,106 @@
+import { useEffect, useState } from "react";
+import { AdminShell, type AdminSection } from "./Components/AdminShell";
+import { AuthScreen } from "./Components/AuthScreen";
+import { AnalyticsPage } from "./Pages/AnalyticsPage";
+import { BrandingPage } from "./Pages/BrandingPage";
+import { CatalogPage } from "./Pages/CatalogPage";
+import { CustomersPage } from "./Pages/CustomersPage";
+import { DashboardPage } from "./Pages/DashboardPage";
+import { InventoryPage } from "./Pages/InventoryPage";
+import { OrdersPage } from "./Pages/OrdersPage";
+import { ProductsPage } from "./Pages/ProductsPage";
+import { StorefrontPage } from "./Pages/StorefrontPage";
+import { adminApi } from "./Api/adminApi";
+import type { AdminIdentity, AdminSession } from "./Types";
+
+const tokenStorageKey = "boutique-admin-token";
+
+export default function App() {
+  const [token, setToken] = useState(() => sessionStorage.getItem(tokenStorageKey));
+  const [admin, setAdmin] = useState<AdminIdentity | null>(null);
+  const [checkingSession, setCheckingSession] = useState(Boolean(token));
+  const [sessionNotice, setSessionNotice] = useState("");
+  const [activeSection, setActiveSection] = useState<AdminSection>("dashboard");
+
+  useEffect(() => {
+    if (!token) {
+      setAdmin(null);
+      setCheckingSession(false);
+      return;
+    }
+    let active = true;
+    setCheckingSession(true);
+    adminApi.me(token)
+      .then(({ admin: identity }) => {
+        if (active) setAdmin(identity);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        sessionStorage.removeItem(tokenStorageKey);
+        setToken(null);
+        setAdmin(null);
+        setSessionNotice(error instanceof Error ? error.message : "Your session has expired. Sign in again.");
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  function handleAuthenticated(session: AdminSession) {
+    sessionStorage.setItem(tokenStorageKey, session.accessToken);
+    setSessionNotice("");
+    setAdmin(session.admin);
+    setToken(session.accessToken);
+  }
+
+  function signOut() {
+    sessionStorage.removeItem(tokenStorageKey);
+    setToken(null);
+    setAdmin(null);
+    setActiveSection("dashboard");
+  }
+
+  if (checkingSession) {
+    return <main className="grid min-h-screen place-items-center bg-paper text-sm text-muted">Verifying your session...</main>;
+  }
+  if (!token || !admin) return <AuthScreen onAuthenticated={handleAuthenticated} notice={sessionNotice} />;
+
+  let page;
+  switch (activeSection) {
+    case "analytics":
+      page = <AnalyticsPage token={token} />;
+      break;
+    case "customers":
+      page = <CustomersPage token={token} />;
+      break;
+    case "products":
+      page = <ProductsPage token={token} />;
+      break;
+    case "inventory":
+      page = <InventoryPage token={token} />;
+      break;
+    case "catalog":
+      page = <CatalogPage token={token} />;
+      break;
+    case "orders":
+      page = <OrdersPage token={token} />;
+      break;
+    case "storefront":
+      page = <StorefrontPage token={token} />;
+      break;
+    case "content":
+      page = <BrandingPage token={token} />;
+      break;
+    default:
+      page = <DashboardPage token={token} onNavigate={setActiveSection} />;
+  }
+
+  return (
+    <AdminShell admin={admin} active={activeSection} onNavigate={setActiveSection} onSignOut={signOut}>
+      {page}
+    </AdminShell>
+  );
+}
