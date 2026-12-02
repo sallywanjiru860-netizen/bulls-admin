@@ -12,6 +12,7 @@ import { ProductsPage } from "./Pages/ProductsPage";
 import { StorefrontPage } from "./Pages/StorefrontPage";
 import { adminApi } from "./Api/adminApi";
 import type { AdminIdentity, AdminSession } from "./Types";
+import { resolveAdminMediaUrl } from "./Utils/media";
 
 const tokenStorageKey = "boutique-admin-token";
 
@@ -23,6 +24,12 @@ export default function App() {
   const [checkingSession, setCheckingSession] = useState(Boolean(token));
   const [sessionNotice, setSessionNotice] = useState("");
   const [activeSection, setActiveSection] = useState<AdminSection>("dashboard");
+
+  useEffect(() => {
+    if (!logoUrl) return;
+    const favicon = document.querySelector<HTMLLinkElement>("#admin-favicon");
+    if (favicon) favicon.href = resolveAdminMediaUrl(logoUrl);
+  }, [logoUrl]);
 
   useEffect(() => {
     if (!token) {
