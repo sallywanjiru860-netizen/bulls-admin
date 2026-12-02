@@ -88,7 +88,7 @@ function BrandMark({
         <img
           src={resolveAdminMediaUrl(logoUrl)}
           alt="Boutique logo"
-          className="size-full object-contain p-1.5"
+          className="size-full rounded-xl object-contain p-1.5"
           onError={() => {
             setImageFailed(true);
             onImageError();
