@@ -277,12 +277,13 @@ export function AdminShell({
       </aside>
 
       <div className={`transition-[padding] duration-200 ${collapsed ? "lg:pl-[76px]" : "lg:pl-64"}`}>
-        <header className="sticky top-0 z-20 border-b border-line bg-cream/95 px-4 py-3 backdrop-blur lg:px-8 lg:py-4">
+        <header className="sticky top-3 z-20 mx-3 mt-3 rounded-2xl border border-line bg-cream/95 px-4 py-3 shadow-sm backdrop-blur lg:mx-5 lg:px-8 lg:py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <button ref={menuButtonRef} type="button" onClick={() => setMobileOpen(true)} aria-label="Open admin navigation" aria-expanded={mobileOpen} aria-controls="admin-mobile-sidebar" className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink hover:bg-paper lg:hidden">
                 <Menu size={19} />
               </button>
+              <BrandMark key={logoUrl} logoUrl={logoUrl} compact onImageError={onLogoImageError} />
               <div className="min-w-0">
                 <div className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-soft lg:block">{currentGroup?.label ?? "Workspace"}</div>
                 <div className="truncate text-sm font-semibold text-ink">{currentItem?.label ?? "Overview"}</div>
