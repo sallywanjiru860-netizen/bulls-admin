@@ -16,6 +16,31 @@ import { resolveAdminMediaUrl } from "./Utils/media";
 
 const tokenStorageKey = "boutique-admin-token";
 
+function roundedFaviconDataUrl(image: HTMLImageElement): string | null {
+  const size = 64;
+  const radius = 14;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+
+  context.beginPath();
+  context.moveTo(radius, 0);
+  context.arcTo(size, 0, size, size, radius);
+  context.arcTo(size, size, 0, size, radius);
+  context.arcTo(0, size, 0, 0, radius);
+  context.arcTo(0, 0, size, 0, radius);
+  context.closePath();
+  context.clip();
+
+  const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const height = image.naturalHeight * scale;
+  context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+  return canvas.toDataURL("image/png");
+}
+
 export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem(tokenStorageKey));
   const [admin, setAdmin] = useState<AdminIdentity | null>(null);
@@ -28,7 +53,30 @@ export default function App() {
   useEffect(() => {
     if (!logoUrl) return;
     const favicon = document.querySelector<HTMLLinkElement>("#admin-favicon");
-    if (favicon) favicon.href = resolveAdminMediaUrl(logoUrl);
+    if (!favicon) return;
+
+    let active = true;
+    const imageUrl = resolveAdminMediaUrl(logoUrl);
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (!active) return;
+      try {
+        favicon.href = roundedFaviconDataUrl(image) ?? imageUrl;
+      } catch {
+        favicon.href = imageUrl;
+      }
+    };
+    image.onerror = () => {
+      if (active) favicon.href = imageUrl;
+    };
+    image.src = imageUrl;
+
+    return () => {
+      active = false;
+      image.onload = null;
+      image.onerror = null;
+    };
   }, [logoUrl]);
 
   useEffect(() => {
