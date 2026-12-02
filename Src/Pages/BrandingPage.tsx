@@ -378,7 +378,13 @@ function ImageGalleryEditor({
   );
 }
 
-export function BrandingPage({ token }: { token: string }) {
+export function BrandingPage({
+  token,
+  onLogoChange,
+}: {
+  token: string;
+  onLogoChange: (value: string) => void;
+}) {
   const [storeName, setStoreName] = useState("");
   const [content, setContent] = useState<SiteContent | null>(null);
   const [savedContent, setSavedContent] = useState<{ storeName: string; content: SiteContent } | null>(null);
@@ -413,6 +419,7 @@ export function BrandingPage({ token }: { token: string }) {
         };
         setContent(normalizedContent);
         setSavedContent({ storeName: storefront.name, content: normalizedContent });
+        onLogoChange(storefront.siteContent.branding.logoUrl);
         setError("");
       })
       .catch((requestError: unknown) => {
@@ -424,7 +431,7 @@ export function BrandingPage({ token }: { token: string }) {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [onLogoChange, token]);
 
   function updateBranding<K extends keyof SiteContent["branding"]>(
     key: K,
@@ -501,6 +508,7 @@ export function BrandingPage({ token }: { token: string }) {
       setStoreName(storefront.name);
       setContent(storefront.siteContent);
       setSavedContent({ storeName: storefront.name, content: storefront.siteContent });
+      onLogoChange(storefront.siteContent.branding.logoUrl);
       setNotice("Your site branding and content are saved.");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Site content could not be saved.");

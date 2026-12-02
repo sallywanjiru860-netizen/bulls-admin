@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AdminShell, type AdminSection } from "./Components/AdminShell";
 import { AuthScreen } from "./Components/AuthScreen";
 import { AnalyticsPage } from "./Pages/AnalyticsPage";
@@ -18,6 +18,8 @@ const tokenStorageKey = "boutique-admin-token";
 export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem(tokenStorageKey));
   const [admin, setAdmin] = useState<AdminIdentity | null>(null);
+  const [logoUrl, setLogoUrl] = useState("");
+  const [logoError, setLogoError] = useState("");
   const [checkingSession, setCheckingSession] = useState(Boolean(token));
   const [sessionNotice, setSessionNotice] = useState("");
   const [activeSection, setActiveSection] = useState<AdminSection>("dashboard");
@@ -48,6 +50,37 @@ export default function App() {
       active = false;
     };
   }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      setLogoUrl("");
+      setLogoError("");
+      return;
+    }
+    let active = true;
+    adminApi.storefront(token)
+      .then(({ storefront }) => {
+        if (!active) return;
+        setLogoUrl(storefront.siteContent.branding.logoUrl);
+        setLogoError("");
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLogoError(error instanceof Error ? error.message : "The shop logo could not be loaded.");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const handleLogoChange = useCallback((value: string) => {
+    setLogoUrl(value);
+    setLogoError("");
+  }, []);
+  const handleLogoImageError = useCallback(() => {
+    setLogoError("The configured logo image could not be loaded.");
+  }, []);
 
   function handleAuthenticated(session: AdminSession) {
     sessionStorage.setItem(tokenStorageKey, session.accessToken);
@@ -92,14 +125,22 @@ export default function App() {
       page = <StorefrontPage token={token} />;
       break;
     case "content":
-      page = <BrandingPage token={token} />;
+      page = <BrandingPage token={token} onLogoChange={handleLogoChange} />;
       break;
     default:
       page = <DashboardPage token={token} onNavigate={setActiveSection} />;
   }
 
   return (
-    <AdminShell admin={admin} active={activeSection} onNavigate={setActiveSection} onSignOut={signOut}>
+    <AdminShell
+      admin={admin}
+      active={activeSection}
+      logoUrl={logoUrl}
+      logoError={logoError}
+      onLogoImageError={handleLogoImageError}
+      onNavigate={setActiveSection}
+      onSignOut={signOut}
+    >
       {page}
     </AdminShell>
   );

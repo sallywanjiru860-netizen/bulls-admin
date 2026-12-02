@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AdminIdentity } from "../Types";
+import { resolveAdminMediaUrl } from "../Utils/media";
 
 export type AdminSection =
   | "dashboard"
@@ -65,17 +66,58 @@ const storefrontUrl =
   import.meta.env.VITE_STOREFRONT_URL ||
   (import.meta.env.DEV ? "http://127.0.0.1:5173/" : "/");
 
+function BrandMark({
+  logoUrl,
+  compact = false,
+  onImageError,
+}: {
+  logoUrl: string;
+  compact?: boolean;
+  onImageError: () => void;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasLogo = Boolean(logoUrl) && !imageFailed;
+
+  return (
+    <span
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-2xl ${
+        compact ? "size-10" : "size-11"
+      } ${hasLogo ? "bg-white" : "bg-ink text-gold-bright"}`}
+    >
+      {hasLogo ? (
+        <img
+          src={resolveAdminMediaUrl(logoUrl)}
+          alt="Boutique logo"
+          className="size-full object-contain p-1.5"
+          onError={() => {
+            setImageFailed(true);
+            onImageError();
+          }}
+        />
+      ) : (
+        <Sparkles size={compact ? 20 : 21} />
+      )}
+    </span>
+  );
+}
+
 export function AdminShell({
   admin,
   active,
+  logoUrl,
+  logoError,
   onNavigate,
   onSignOut,
+  onLogoImageError,
   children,
 }: {
   admin: AdminIdentity;
   active: AdminSection;
+  logoUrl: string;
+  logoError: string;
   onNavigate: (section: AdminSection) => void;
   onSignOut: () => void;
+  onLogoImageError: () => void;
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(
@@ -216,9 +258,7 @@ export function AdminShell({
     <div className="min-h-screen bg-paper text-ink">
       <aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-cream py-5 transition-[width,padding] duration-200 lg:flex ${collapsed ? "w-[76px] px-2.5" : "w-64 px-5"}`}>
         <div className={`mb-5 flex items-center ${collapsed ? "justify-center" : "gap-3 px-2"}`}>
-          <span className={`grid shrink-0 place-items-center rounded-2xl bg-ink text-gold-bright ${collapsed ? "size-10" : "size-11"}`}>
-            <Sparkles size={21} />
-          </span>
+          <BrandMark key={logoUrl} logoUrl={logoUrl} compact={collapsed} onImageError={onLogoImageError} />
           {!collapsed && <span>
             <strong className="block font-serif text-lg leading-tight text-ink">The Edit</strong>
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Boutique admin</span>
@@ -260,6 +300,11 @@ export function AdminShell({
             </div>
           </div>
         </header>
+        {logoError && (
+          <p role="status" className="border-b border-line bg-red-50 px-4 py-2 text-xs text-danger lg:px-8">
+            The shop logo could not be loaded: {logoError}
+          </p>
+        )}
         <main className="mx-auto max-w-[1440px] px-4 py-7 sm:px-7 lg:px-10 lg:py-10">{children}</main>
       </div>
 
@@ -269,7 +314,7 @@ export function AdminShell({
           <aside id="admin-mobile-sidebar" ref={mobileSidebarRef} className="relative flex h-full w-[min(20rem,88vw)] flex-col border-r border-line bg-cream px-5 py-5 shadow-2xl">
             <div className="mb-7 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-2xl bg-ink text-gold-bright"><Sparkles size={20} /></span>
+                <BrandMark key={logoUrl} logoUrl={logoUrl} compact onImageError={onLogoImageError} />
                 <span><strong className="block font-serif text-lg leading-tight text-ink">The Edit</strong><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Boutique admin</span></span>
               </div>
               <button ref={mobileCloseButtonRef} type="button" onClick={() => setMobileOpen(false)} aria-label="Close admin navigation" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white hover:text-ink"><X size={18} /></button>
