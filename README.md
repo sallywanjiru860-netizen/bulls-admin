@@ -27,4 +27,6 @@ The first account is created through the backend's one-time registration flow. S
 
 ## Production API
 
-Set `VITE_API_BASE_URL` to the backend origin or API base at build time when the admin app and backend are hosted separately. If they share an origin, the default `/api` path can be used. Set `VITE_STOREFRONT_URL` if the storefront is hosted at a different URL; local development links to port 3000.
+The production build is configured to use `https://bulls-backend-af0m.onrender.com` for the API and `https://bulls-empire.pxxl.click` for the storefront. Vite reads these from `.env.production` at build time. If either deployment URL changes, update that file or set `VITE_API_BASE_URL` and `VITE_STOREFRONT_URL` in the admin host's build environment, then rebuild and redeploy.
+
+The backend must allow the exact admin origin (`https://bulls-admin.pxxl.click`) in `FRONTEND_ORIGINS`. The backend's built-in default includes it; if the backend deployment sets `FRONTEND_ORIGINS` explicitly, add the admin origin to that comma-separated value and redeploy the backend.
